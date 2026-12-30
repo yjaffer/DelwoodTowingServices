@@ -449,6 +449,10 @@ function About() {
             <img src="/images/about-family-legacy-3.png" alt="Two generations of the Dellwood family together in the workshop" loading="lazy" />
             <figcaption>Generations of service</figcaption>
           </figure>
+          <figure className="about-photo-card">
+            <img src="/images/about-family-legacy-4.png" alt=">Our family, our legacy" loading="lazy" />
+            <figcaption>Generations of service</figcaption>
+          </figure>
         </div>
       </section>
 
