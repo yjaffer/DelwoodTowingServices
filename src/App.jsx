@@ -334,7 +334,7 @@ function About() {
 
         <div className="about-story-copy">
           <p>
-            Dellwood Towing and Service opened in Kissimmee in 1978,
+            Delwood Towing and Service opened in Kissimmee in 1978,
             founded by Arthur Isaacs. Arthur opened his first shop in
             Syracuse, New York, at just 18 years old, later running a
             Mobil station there at a spot called Northern Lights —
@@ -379,6 +379,76 @@ function About() {
             <span className="about-signoff-line" />
             <strong>Family-owned, family-run, and serving Kissimmee and Central Florida since 1978.</strong>
           </div>
+        </div>
+      </section>
+
+      <style>{`
+        .about-photo-section {
+          padding: 0 clamp(20px, 5vw, 80px) 76px;
+          background: #fff;
+        }
+        .about-photo-grid {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 18px;
+          max-width: 1240px;
+          margin: 0 auto;
+        }
+        .about-photo-card {
+          position: relative;
+          overflow: hidden;
+          margin: 0;
+          border-radius: 12px;
+          background: #f1f3f5;
+          box-shadow: 0 12px 30px rgba(7, 22, 41, 0.12);
+        }
+        .about-photo-card img {
+          display: block;
+          width: 100%;
+          height: 290px;
+          object-fit: contain;
+          object-position: center;
+          background: #f1f3f5;
+          filter: grayscale(100%);
+          transition: filter 300ms ease;
+        }
+        .about-photo-card:hover img {
+          filter: grayscale(35%);
+        }
+        .about-photo-card figcaption {
+          padding: 15px 17px;
+          color: #fff;
+          background: #071629;
+          font-weight: 700;
+          letter-spacing: .02em;
+        }
+        .about-photo-card figcaption::before {
+          content: '';
+          display: inline-block;
+          width: 20px;
+          height: 3px;
+          margin: 0 9px 4px 0;
+          background: #ff7417;
+        }
+        @media (max-width: 760px) {
+          .about-photo-grid { grid-template-columns: 1fr; gap: 16px; }
+          .about-photo-card img { height: auto; max-height: 420px; object-fit: contain; }
+        }
+      `}</style>
+      <section className="about-photo-section" aria-label="Dellwood family history photos">
+        <div className="about-photo-grid">
+          <figure className="about-photo-card">
+            <img src="/images/about-family-legacy-1.png" alt="An older Dellwood family member sharing the workshop with a young child" loading="lazy" />
+            <figcaption>A family tradition</figcaption>
+          </figure>
+          <figure className="about-photo-card">
+            <img src="/images/about-family-legacy-2.png" alt="A young mechanic working in an automotive service shop" loading="lazy" />
+            <figcaption>Built through hard work</figcaption>
+          </figure>
+          <figure className="about-photo-card">
+            <img src="/images/about-family-legacy-3.png" alt="Two generations of the Dellwood family together in the workshop" loading="lazy" />
+            <figcaption>Generations of service</figcaption>
+          </figure>
         </div>
       </section>
 
@@ -465,43 +535,32 @@ function Contact() {
 
   async function submit(e) {
     e.preventDefault();
-
     const form = e.currentTarget;
     const formData = new FormData(form);
+    setSending(true);
+    setSent(false);
+    setError('');
 
     formData.append(
       '_subject',
       `Dellwood website enquiry - ${formData.get('service')}`
     );
 
-    setSending(true);
-    setError('');
-    setSent(false);
-
     try {
       const response = await fetch('https://formspree.io/f/xqpbjplg', {
         method: 'POST',
         body: formData,
-        headers: {
-          Accept: 'application/json'
-        }
+        headers: { Accept: 'application/json' }
       });
 
-      const result = await response.json();
-
       if (!response.ok) {
-        throw new Error(
-          result.errors?.map((item) => item.message).join(', ') ||
-          'There was a problem submitting your message.'
-        );
+        throw new Error('Your message could not be sent. Please try again or call us directly.');
       }
 
       setSent(true);
       form.reset();
     } catch (err) {
-      setError(
-        err.message || 'Something went wrong. Please try again or call us.'
-      );
+      setError(err.message || 'Something went wrong. Please try again or call us directly.');
     } finally {
       setSending(false);
     }
@@ -618,20 +677,17 @@ function Contact() {
           type="submit"
           disabled={sending}
         >
-          {sending ? 'Sending...' : 'Send Message'}
-          {!sending && <Send size={18} />}
+          {sending ? 'Sending...' : 'Send Message'} <Send size={18} />
         </button>
 
         {sent && (
           <p className="form-note" role="status">
-            Thank you! Your message has been sent successfully.
-            We'll be in touch shortly.
+            Thank you! Your message has been sent. We'll be in touch soon.
           </p>
         )}
-
         {error && (
           <p className="form-note" role="alert">
-            {error} Please call us directly at {PHONE_DISPLAY}.
+            {error}
           </p>
         )}
       </form>
