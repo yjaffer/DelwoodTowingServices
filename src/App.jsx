@@ -334,7 +334,7 @@ function About() {
 
         <div className="about-story-copy">
           <p>
-            Delwood Towing and Service opened in Kissimmee in 1978,
+            Dellwood Towing and Service opened in Kissimmee in 1978,
             founded by Arthur Isaacs. Arthur opened his first shop in
             Syracuse, New York, at just 18 years old, later running a
             Mobil station there at a spot called Northern Lights —
@@ -460,28 +460,51 @@ function Areas() {
 
 function Contact() {
   const [sent, setSent] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState('');
 
-  function submit(e) {
+  async function submit(e) {
     e.preventDefault();
 
-    const data = new FormData(e.currentTarget);
+    const form = e.currentTarget;
+    const formData = new FormData(form);
 
-    const subject = encodeURIComponent(
-      `Dellwood website enquiry - ${data.get('service')}`
+    formData.append(
+      '_subject',
+      `Dellwood website enquiry - ${formData.get('service')}`
     );
 
-    const body = encodeURIComponent(
-      `Name: ${data.get('name')}\n` +
-      `Email: ${data.get('email')}\n` +
-      `Phone: ${data.get('phone')}\n` +
-      `Service required: ${data.get('service')}\n\n` +
-      `Message:\n${data.get('message')}`
-    );
+    setSending(true);
+    setError('');
+    setSent(false);
 
-    window.location.href =
-      `mailto:${EMAIL}?subject=${subject}&body=${body}`;
+    try {
+      const response = await fetch('https://formspree.io/f/xqpbjplg', {
+        method: 'POST',
+        body: formData,
+        headers: {
+          Accept: 'application/json'
+        }
+      });
 
-    setSent(true);
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          result.errors?.map((item) => item.message).join(', ') ||
+          'There was a problem submitting your message.'
+        );
+      }
+
+      setSent(true);
+      form.reset();
+    } catch (err) {
+      setError(
+        err.message || 'Something went wrong. Please try again or call us.'
+      );
+    } finally {
+      setSending(false);
+    }
   }
 
   return (
@@ -593,15 +616,22 @@ function Contact() {
         <button
           className="button button-orange form-submit"
           type="submit"
+          disabled={sending}
         >
-          Send Message <Send size={18} />
+          {sending ? 'Sending...' : 'Send Message'}
+          {!sending && <Send size={18} />}
         </button>
 
         {sent && (
-          <p className="form-note">
-            Your email application should open with your
-            enquiry addressed to Dellwood. Please send
-            the email to complete your request.
+          <p className="form-note" role="status">
+            Thank you! Your message has been sent successfully.
+            We'll be in touch shortly.
+          </p>
+        )}
+
+        {error && (
+          <p className="form-note" role="alert">
+            {error} Please call us directly at {PHONE_DISPLAY}.
           </p>
         )}
       </form>
